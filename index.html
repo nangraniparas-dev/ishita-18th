@@ -289,7 +289,7 @@
     }, 1800);
 
     function tryNextImg(img, num) {
-      const exts = ['JPG', 'jpeg', 'JPEG', 'png', 'PNG', 'webp'];
+      const exts = ['JPG', 'jpeg', 'JPEG', 'Jpeg', 'png', 'PNG', 'webp'];
       const step = parseInt(img.dataset.step || '0', 10);
       if (step < exts.length) {
         img.dataset.step = step + 1;
