@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ishita's 18th • Private Edition</title>
+  <link rel="preconnect" href="https://googleapis.com">
+  <link rel="preconnect" href="https://gstatic.com" crossorigin>
+  <link href="https://googleapis.com" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0f0b14; --card: rgba(255, 255, 255, 0.05);
+      --border: rgba(243, 213, 165, 0.22); --gold: #f3d5a5;
+      --rose: #ff6b8b; --text: #f7f3ee; --muted: #b0a6ba;
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      background: radial-gradient(circle at 20% 15%, #261633 0%, #0f0b14 55%, #09070c 100%);
+      color: var(--text); font-family: 'Plus Jakarta Sans', sans-serif;
+      line-height: 1.7; overflow-x: hidden;
+    }
+    .ambient-heart {
+      position: fixed; bottom: -30px; font-size: 1.1rem; opacity: 0.28;
+      pointer-events: none; z-index: 1; animation: floatUp linear forwards;
+    }
+    @keyframes floatUp { to { transform: translateY(-110vh) rotate(25deg); opacity: 0; } }
+    #lockScreen {
+      position: fixed; inset: 0; z-index: 999;
+      background: radial-gradient(circle at center, #22132e 0%, #0b0810 100%);
+      display: flex; align-items: center; justify-content: center; padding: 20px;
+      transition: opacity 0.65s var(--ease), transform 0.65s var(--ease);
+    }
+    #lockScreen.unlocked { opacity: 0; transform: scale(1.05); pointer-events: none; }
+    .lock-box {
+      max-width: 350px; width: 100%; text-align: center;
+      background: rgba(255,255,255,0.05); border: 1px solid var(--border);
+      backdrop-filter: blur(18px); border-radius: 24px; padding: 34px 24px;
+      box-shadow: 0 25px 60px rgba(0,0,0,0.6);
+    }
+    .lock-box h2 { font-family: 'Cormorant Garamond', serif; font-size: 2rem; color: var(--gold); margin: 8px 0 6px; }
+    .pin-dots { display: flex; justify-content: center; gap: 12px; margin: 20px 0; }
+    .pin-dot { width: 13px; height: 13px; border-radius: 50%; border: 1.5px solid var(--gold); transition: 0.2s; }
+    .pin-dot.filled { background: var(--gold); box-shadow: 0 0 12px var(--gold); }
+    .keypad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; max-width: 240px; margin: 0 auto; }
+    .key {
+      background: rgba(255,255,255,0.07); border: 1px solid var(--border);
+      color: var(--text); font-size: 1.2rem; padding: 14px; border-radius: 14px;
+      cursor: pointer; transition: 0.2s; font-family: inherit;
+    }
+    .key:hover { background: rgba(243,213,165,0.2); border-color: var(--gold); }
+    .shake { animation: shake 0.35s; }
+    @keyframes shake { 25% { transform: translateX(-8px); } 75% { transform: translateX(8px); } }
+    .reveal { opacity: 0; transform: translateY(36px); transition: all 0.85s var(--ease); }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+    .dock {
+      position: fixed; bottom: 20px; right: 20px; z-index: 90;
+      display: flex; gap: 8px; background: rgba(20,15,28,0.88);
+      backdrop-filter: blur(14px); border: 1px solid var(--border);
+      padding: 10px 14px; border-radius: 999px;
+    }
+    .btn {
+      background: linear-gradient(135deg, var(--gold), #d9a86c); color: #16101c;
+      border: none; padding: 10px 18px; border-radius: 999px; font-weight: 600;
+      font-size: 0.84rem; cursor: pointer; transition: 0.3s var(--ease);
+      text-decoration: none; display: inline-block; font-family: inherit;
+    }
+    .btn:hover { transform: translateY(-2px); box-shadow: 0 8px 22px rgba(243,213,165,0.3); }
+    .btn-ghost { background: transparent; color: var(--gold); border: 1px solid var(--border); }
+    .hero { min-height: 100vh; display: flex; flex-direction: column; justify-content: space-between; padding: 28px 6vw 44px; text-align: center; position: relative; z-index: 2; }
+    .top-bar { display: flex; justify-content: space-between; font-size: 0.75rem; letter-spacing: 2px; text-transform: uppercase; color: var(--muted); border-bottom: 1px solid var(--border); padding-bottom: 12px; }
+    .hero h1 { font-family: 'Cormorant Garamond', serif; font-size: clamp(3.2rem, 8.5vw, 6.6rem); line-height: 0.98; color: var(--gold); margin: 14px 0; }
+    .subtitle { font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: clamp(1.2rem, 2.3vw, 1.7rem); color: var(--muted); max-width: 680px; margin: 0 auto; }
+    .tags { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 22px; }
+    .tag { border: 1px solid var(--border); background: var(--card); color: var(--gold); padding: 4px 14px; border-radius: 999px; font-size: 0.78rem; letter-spacing: 1.5px; text-transform: uppercase; }
+    .section { max-width: 1100px; margin: 0 auto; padding: 90px 6vw; position: relative; z-index: 2; }
+    .label { font-size: 0.82rem; letter-spacing: 2.5px; text-transform: uppercase; color: var(--rose); font-weight: 600; margin-bottom: 10px; }
+    .title { font-family: 'Cormorant Garamond', serif; font-size: clamp(2.1rem, 4.5vw, 3.3rem); color: var(--gold); line-height: 1.1; margin-bottom: 24px; }
+    .note-card { background: var(--card); border: 1px solid var(--border); border-radius: 22px; padding: clamp(28px, 5vw, 52px); backdrop-filter: blur(12px); }
+    .note-text { font-family: 'Cormorant Garamond', serif; font-size: clamp(1.35rem, 2.4vw, 1.9rem); line-height: 1.55; }
+    .sig { font-family: 'Caveat', cursive; font-size: 2.1rem; color: var(--gold); margin-top: 18px; }
+    .t-row { display: grid; grid-template-columns: 1fr 1fr; gap: 54px; align-items: center; margin: 90px 0; }
+    .t-row.rev .p-wrap { order: 2; }
+    .polaroid { background: #1b1523; border: 1px solid var(--border); padding: 14px 14px 24px; border-radius: 14px; transform: rotate(var(--rot, -2deg)); transition: 0.5s var(--ease); box-shadow: 0 20px 45px rgba(0,0,0,0.45); }
+    .polaroid:hover { transform: rotate(0deg) scale(1.03); border-color: var(--gold); }
+    .polaroid img { width: 100%; aspect-ratio: 4/5; object-fit: cover; border-radius: 8px; display: block; background: #261d30; }
+    .handwriting { font-family: 'Caveat', cursive; font-size: 1.65rem; color: var(--gold); text-align: center; margin-top: 12px; }
+    .story { padding: 16px 0 16px 26px; border-left: 2px solid var(--border); }
+    .story h3 { font-family: 'Cormorant Garamond', serif; font-size: clamp(2rem, 3.2vw, 2.6rem); color: var(--gold); line-height: 1.15; margin-bottom: 14px; }
+    .story p { color: var(--text); opacity: 0.88; font-size: 1.18rem; line-height: 1.85; }
+    .reasons-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 20px; margin-top: 30px; }
+    .r-card { background: var(--card); border: 1px solid var(--border); padding: 24px; border-radius: 16px; transition: 0.35s var(--ease); }
+    .r-card:hover { transform: translateY(-5px); border-color: var(--gold); }
+    .r-num { font-family: 'Cormorant Garamond', serif; font-style: italic; color: var(--rose); font-size: 1.4rem; margin-bottom: 6px; }
+    .env-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; margin-top: 30px; }
+    .env { background: var(--card); border: 1px solid var(--border); border-radius: 18px; padding: 28px; cursor: pointer; display: flex; flex-direction: column; justify-content: space-between; transition: 0.35s var(--ease); }
+    .env:hover { transform: translateY(-6px); border-color: var(--gold); background: rgba(243,213,165,0.08); }
+    .env h3 { font-family: 'Cormorant Garamond', serif; font-size: 1.45rem; color: var(--gold); margin: 10px 0 4px; }
+    .env-sub { font-size: 0.9rem; color: var(--muted); }
+    .env-arrow { align-self: flex-end; margin-top: 14px; color: var(--rose); }
+    .modal { position: fixed; inset: 0; background: rgba(8,6,12,0.84); backdrop-filter: blur(10px); display: flex; align-items: center; justify-content: center; padding: 20px; z-index: 120; opacity: 0; pointer-events: none; transition: 0.3s; }
+    .modal.active { opacity: 1; pointer-events: auto; }
+    .paper { background: #181220; border: 1px solid var(--gold); max-width: 520px; width: 100%; padding: 34px; border-radius: 20px; text-align: center; }
+    .paper h3 { font-family: 'Cormorant Garamond', serif; font-size: 1.8rem; color: var(--gold); margin-bottom: 14px; }
+    .quiz-box { background: var(--card); border: 1px solid var(--border); border-radius: 20px; padding: 34px; margin-top: 24px; }
+    .q-opt { text-align: left; width: 100%; background: rgba(255,255,255,0.05); color: var(--text); border: 1px solid var(--border); border-radius: 12px; padding: 14px 18px; margin-top: 10px; cursor: pointer; font-family: inherit; font-size: 1rem; transition: 0.2s; }
+    .q-opt:hover { border-color: var(--gold); background: rgba(243,213,165,0.12); transform: translateX(5px); }
+    footer { text-align: center; padding: 50px 20px 100px; color: var(--muted); font-size: 0.9rem; }
+    @media (max-width: 768px) { .t-row { grid-template-columns: 1fr; gap: 24px; } .t-row.rev .p-wrap { order: 0; } .env-grid { grid-template-columns: 1fr; } .story { border-left: none; padding-left: 0; } }
+  </style>
+</head>
+<body>
+  <div id="lockScreen">
+    <div class="lock-box" id="lockBox">
+      <div style="font-size:2rem;">🔒</div>
+      <h2>For Ishita Only</h2>
+      <p style="color:var(--muted); font-size:0.88rem;">Enter the secret 4-digit passcode from Parsuu<br><span style="color:var(--gold); font-size:0.8rem;">(Hint: Anniversary)</span></p>
+      <div class="pin-dots" id="pinDots">
+        <div class="pin-dot"></div><div class="pin-dot"></div><div class="pin-dot"></div><div class="pin-dot"></div>
+      </div>
+      <div class="keypad">
+        <button class="key" onclick="pressPin('1')">1</button><button class="key" onclick="pressPin('2')">2</button><button class="key" onclick="pressPin('3')">3</button>
+        <button class="key" onclick="pressPin('4')">4</button><button class="key" onclick="pressPin('5')">5</button><button class="key" onclick="pressPin('6')">6</button>
+        <button class="key" onclick="pressPin('7')">7</button><button class="key" onclick="pressPin('8')">8</button><button class="key" onclick="pressPin('9')">9</button>
+        <button class="key" onclick="clearPin()">C</button><button class="key" onclick="pressPin('0')">0</button><button class="key" onclick="checkPin()">✓</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="dock">
+    <button class="btn" onclick="launchConfetti()">✨ Celebrate</button>
+    <button class="btn btn-ghost" id="musicBtn" onclick="toggleMusic()">▶ Play Song</button>
+    <button class="btn btn-ghost" onclick="nextSong()">⏭ Next</button>
+    <audio id="bgMusic"></audio>
+  </div>
+
+  <section class="hero" id="top">
+    <div class="top-bar"><span>Ishita's 18th Edition</span><span>Private Keepsake</span><span>By Parsuu</span></div>
+    <div style="margin:auto; padding:30px 0;">
+      <div class="label">Chapter Eighteen • Unlocked</div>
+      <h1>HAPPY 18TH,<br>ISHITA</h1>
+      <p class="subtitle">18 frames, 18 reasons, and interactive surprises built from scratch by Parsuu for his favorite person.</p>
+      <div class="tags"><span class="tag">Kaddu</span><span class="tag">Suar</span><span class="tag">Bandar</span></div>
+    </div>
+    <div style="font-size:0.78rem; letter-spacing:2px; text-transform:uppercase; color:var(--muted);">Scroll Down to Explore ↓</div>
+  </section>
+
+  <section class="section">
+    <div class="note-card reveal">
+      <div class="label">01 • From Parsuu</div>
+      <p class="note-text">“Happy 18th Birthday, Ishita! Whether you’re being a dramatic Kaddu, a sleepy Suar, or a chaotic Bandar, you’re still my favorite human—so I coded this private little universe just for you.”</p>
+      <div class="sig">— Always yours, Parsuu ❤️</div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="reveal"><div class="label">02 • 18 Frames for 18 Years</div><h2 class="title">Our 18 Memories</h2></div>
+    <div id="timelineContainer"></div>
+  </section>
+
+  <section class="section">
+    <div class="reveal"><div class="label">03 • The 18 List</div><h2 class="title">18 Reasons Parsuu Adores Ishita</h2></div>
+    <div class="reasons-grid" id="reasonsContainer"></div>
+  </section>
+
+  <section class="section">
+    <div class="reveal"><div class="label">04 • Tap To Play & Open</div><h2 class="title">Interactive Surprises</h2></div>
+    <div class="env-grid reveal" id="envelopesContainer"></div>
+  </section>
+
+  <section class="section">
+    <div class="reveal"><div class="label">05 • 18 Questions + Full Review</div><h2 class="title">The Ishita & Parsuu Quiz</h2></div>
+    <div class="quiz-box reveal">
+      <div class="label" id="qMeta">Question 1 of 18</div>
+      <div style="font-family:'Cormorant Garamond',serif; font-size:1.6rem; margin-bottom:14px;" id="qText">Loading...</div>
+      <div id="qOptions"></div>
+      <div id="quizResult" style="display:none;"></div>
+    </div>
+  </section>
+
+  <footer>Made exclusively for Ishita's 18th Birthday by Parsuu ❤️</footer>
+
+  <div class="modal" id="interactiveModal" onclick="if(event.target.id==='interactiveModal')this.classList.remove('active')">
+    <div class="paper" id="modalContent"></div>
+  </div>
+  <script>
+    const SECRET_PIN = "3010";
+    let enteredPin = "";
+
+    const playlist = [
+      "assets/song1.mp3",
+      "assets/song2.mp3",
+      "assets/song3.mp3"
+    ];
+    let currentTrack = 0;
+
+    function loadTrack(index, shouldFade) {
+      const a = document.getElementById('bgMusic');
+      const btn = document.getElementById('musicBtn');
+      if (!a) return;
+      currentTrack = index % playlist.length;
+      a.src = playlist[currentTrack];
+      a.volume = shouldFade ? 0.15 : 0.85;
+      a.play().then(() => {
+        if (btn) btn.textContent = '⏸ Song ' + (currentTrack + 1);
+        if (shouldFade) {
+          let vol = 0.15;
+          const fadeTimer = setInterval(() => {
+            vol += 0.05;
+            if (vol >= 0.85) { a.volume = 0.85; clearInterval(fadeTimer); }
+            else { a.volume = vol; }
+          }, 120);
+        }
+      }).catch(() => {});
+    }
+
+    function fadeInMusic() { loadTrack(0, true); }
+    function nextSong() { loadTrack(currentTrack + 1, false); }
+
+    document.getElementById('bgMusic').addEventListener('ended', () => {
+      loadTrack(currentTrack + 1, false);
+    });
+
+    function toggleMusic() {
+      const a = document.getElementById('bgMusic');
+      const btn = document.getElementById('musicBtn');
+      if (!a.src) { loadTrack(0, false); return; }
+      if (a.paused) {
+        a.volume = 0.85;
+        a.play().then(() => btn.textContent = '⏸ Song ' + (currentTrack + 1));
+      } else {
+        a.pause();
+        btn.textContent = '▶ Play Song';
+      }
+    }
+
+    function pressPin(d) {
+      if (enteredPin.length >= 4) return;
+      enteredPin += d;
+      updateDots();
+      if (enteredPin.length === 4) checkPin();
+    }
+
+    function checkPin() {
+      if (enteredPin === SECRET_PIN) {
+        document.getElementById('lockScreen').classList.add('unlocked');
+        fadeInMusic();
+        setTimeout(launchConfetti, 300);
+      } else {
+        const box = document.getElementById('lockBox');
+        box.classList.add('shake');
+        setTimeout(() => { box.classList.remove('shake'); clearPin(); }, 400);
+      }
+    }
+
+    function clearPin() { enteredPin = ""; updateDots(); }
+    function updateDots() {
+      document.querySelectorAll('.pin-dot').forEach((dot, i) => dot.classList.toggle('filled', i < enteredPin.length));
+    }
+
+    function launchConfetti() {
+      const colors = ['#f3d5a5', '#ff6b8b', '#ffffff', '#e0a96d'];
+      for (let i = 0; i < 65; i++) {
+        const p = document.createElement('div');
+        p.style.cssText = 'position:fixed;left:50%;top:55%;width:8px;height:8px;background:' + colors[i % 4] + ';border-radius:2px;pointer-events:none;z-index:9999;transition:transform 1.1s cubic-bezier(.16,.84,.44,1),opacity 1.1s ease;';
+        document.body.appendChild(p);
+        const angle = Math.random() * Math.PI * 2;
+        const dist = 80 + Math.random() * 260;
+        const tx = Math.cos(angle) * dist;
+        const ty = Math.sin(angle) * dist - 90;
+        requestAnimationFrame(() => {
+          p.style.transform = 'translate(' + tx + 'px,' + ty + 'px) rotate(' + (Math.random() * 540) + 'deg)';
+          p.style.opacity = '0';
+        });
+        setTimeout(() => p.remove(), 1150);
+      }
+    }
+
+    setInterval(() => {
+      const h = document.createElement('div');
+      h.className = 'ambient-heart';
+      h.textContent = ['✨', '🤍', '🌸'][Math.floor(Math.random() * 3)];
+      h.style.left = (Math.random() * 100) + 'vw';
+      h.style.animationDuration = (7 + Math.random() * 6) + 's';
+      document.body.appendChild(h);
+      setTimeout(() => h.remove(), 13000);
+    }, 1800);
+
+    const memories = [
+      ["Where it all began", "Chapter 01", "Looking back at where everything started still makes Parsuu smile every single time. You had no idea how quickly you were about to become my favorite part of every day."],
+      ["Certified Bandar energy", "Chapter 02", "Nobody turns an ordinary, quiet afternoon into a full-blown adventure the way you do. Every hangout with you ends up as a core memory."],
+      ["My favorite view", "Chapter 03", "My entire camera roll instantly looks ten times better the second you step into the frame—no filter or angle needed."],
+      ["Classic Kaddu face", "Chapter 04", "One of those unforgettable days I wish I could hit replay on over and over again just to see you laugh like this."],
+      ["Hours feel like minutes", "Chapter 05", "We could talk for five hours straight about completely random things and it would still feel like five minutes with you."],
+      ["Suar mode activated", "Chapter 06", "Good food, terrible jokes, and my favorite person sitting right across from me—easily my favorite kind of day."],
+      ["Golden hour with Ishita", "Chapter 07", "Some snapshots deserve to be framed forever, and every single picture from this day is right at the top of that list."],
+      ["Unmatched vibe", "Chapter 08", "You bring this effortless warmth and energy everywhere you go, making everyone around you feel lucky just to be there."],
+      ["Inside jokes only we get", "Chapter 09", "One quick look across the room is all it takes for both of us to lose it laughing—nobody gets Parsuu the way you do."],
+      ["Always cheering for you", "Chapter 10", "Watching you win, grow, and shine is genuinely one of my favorite things in the entire world."],
+      ["Random hangout magic", "Chapter 11", "Zero plans, zero schedule, and yet somehow it still turned into one of the best days we have ever spent together."],
+      ["My safe place", "Chapter 12", "No matter how chaotic life gets, everything automatically feels lighter and calmer the second I talk to you."],
+      ["Peak Bandar behavior", "Chapter 13", "Promise me you will never lose this goofy, chaotic, fun-loving side of yourself no matter how old we get."],
+      ["Late night conversations", "Chapter 14", "From sending ridiculous memes at 2 AM to talking about real life—thank you for always being there to listen."],
+      ["Smiles I'd do anything for", "Chapter 15", "Seeing you genuinely happy is honestly all Parsuu ever wants, today and every day after."],
+      ["Counting down to 18", "Chapter 16", "Every single chapter leading up to your 18th has been unforgettable, and we are only just getting started."],
+      ["My favorite Kaddu", "Chapter 17", "Thank you for being unapologetically yourself, for all the laughs, and for making life so much brighter."],
+      ["Welcome to 18, Ishita!", "Chapter 18", "Here is to adulthood, chasing your biggest dreams, and making a hundred more memories together—happy 18th!"]
+    ];
+
+    document.getElementById('timelineContainer').innerHTML = memories.map((m, i) =>
+      '<div class="t-row ' + (i % 2 === 1 ? 'rev' : '') + ' reveal"><div class="p-wrap"><div class="polaroid" style="--rot:' + (i % 2 === 0 ? '-2deg' : '2deg') + ';"><img src="assets/photo' + (i + 1) + '.jpg" alt="Memory ' + (i + 1) + '" onerror="this.style.display=\'none\'"><div class="handwriting">' + m[0] + '</div></div></div><div class="story"><div class="label">' + m[1] + '</div><h3>' + m[0] + '</h3><p>' + m[2] + '</p></div></div>'
+    ).join('');
+    const reasons = [
+      "The way your whole face lights up when you're genuinely excited.",
+      "How effortlessly you make Parsuu laugh even on the worst days.",
+      "Your chaotic Bandar energy that makes every hangout unforgettable.",
+      "How deeply and fiercely you care about the people close to you.",
+      "Your adorable Kaddu face when you're pretending to be mad.",
+      "The way we can talk for hours about absolutely nothing.",
+      "Your kindness and how big your heart really is.",
+      "How sleepy and cute you look in full Suar mode.",
+      "Your sense of humor and all our ridiculous inside jokes.",
+      "How safe and comfortable it feels just being around you.",
+      "Your determination when you set your mind on something.",
+      "The way you remember tiny details nobody else notices.",
+      "Your smile—genuinely my favorite sight in the world.",
+      "How you always know how to cheer me up without even trying.",
+      "Your music taste and late-night conversation energy.",
+      "The fact that you're completely yourself around me.",
+      "Every single memory we've built leading up to your 18th.",
+      "Simply because you are Ishita—and there is nobody else like you."
+    ];
+
+    document.getElementById('reasonsContainer').innerHTML = reasons.map((r, i) =>
+      '<div class="r-card reveal"><div class="r-num">' + String(i + 1).padStart(2, '0') + '.</div><p>' + r + '</p></div>'
+    ).join('');
+
+    const cards = [
+      { icon: "💌", title: "Live Typewriter Letter", sub: "Watch Parsuu's note type out live", type: "typewriter" },
+      { icon: "🫂", title: "Unlimited Hug Counter", sub: "Tap whenever Kaddu misses Parsuu", type: "hugs" },
+      { icon: "🎫", title: "Scratch-Off Birthday Treat", sub: "Scratch the gold foil to reveal your gift", type: "scratch" },
+      { icon: "🎰", title: "Kaddu / Suar / Bandar Wheel", sub: "Spin to see which mode you're in today", type: "wheel" }
+    ];
+
+    document.getElementById('envelopesContainer').innerHTML = cards.map(c =>
+      '<div class="env" onclick="openExperience(\'' + c.type + '\')"><div><div style="font-size:2rem;">' + c.icon + '</div><h3>' + c.title + '</h3><div class="env-sub">' + c.sub + '</div></div><div class="env-arrow">Open →</div></div>'
+    ).join('');
+
+    let hugCount = 0;
+    function openExperience(type) {
+      const box = document.getElementById('modalContent');
+      document.getElementById('interactiveModal').classList.add('active');
+      if (type === 'typewriter') {
+        box.innerHTML = '<h3>For Ishita, On Turning 18</h3><p id="twText" style="min-height:110px;color:var(--text);margin-bottom:20px;"></p><button class="btn" onclick="document.getElementById(\'interactiveModal\').classList.remove(\'active\')">Close</button>';
+        const msg = "Happy 18th Birthday, Ishita! Watching you grow into the amazing person you are has been Parsuu's favorite privilege. Keep smiling, keep being a chaotic Bandar, and know I'm always in your corner.";
+        let idx = 0;
+        const el = document.getElementById('twText');
+        const timer = setInterval(() => { el.textContent += msg[idx++]; if (idx >= msg.length) clearInterval(timer); }, 28);
+      } else if (type === 'hugs') {
+        box.innerHTML = '<h3>Unlimited Hugs For Kaddu</h3><p style="color:var(--muted);margin-bottom:16px;">Hugs claimed today: <strong id="hugNum" style="color:var(--gold);font-size:1.4rem;">' + hugCount + '</strong></p><button class="btn" style="margin-bottom:14px;" onclick="hugCount++;document.getElementById(\'hugNum\').textContent=hugCount;launchConfetti();">Send Another Hug 🫂</button><br><button class="btn btn-ghost" onclick="document.getElementById(\'interactiveModal\').classList.remove(\'active\')">Done</button>';
+      } else if (type === 'scratch') {
+        box.innerHTML = '<h3>Scratch Your 18th Treat</h3><p style="color:var(--muted);font-size:0.9rem;margin-bottom:14px;">Rub your finger or mouse over the gold card below:</p><div style="position:relative;width:280px;height:120px;margin:0 auto 20px;border-radius:12px;overflow:hidden;border:1px solid var(--gold);"><div style="position:absolute;inset:0;display:grid;place-items:center;background:#241930;color:var(--gold);font-weight:600;padding:12px;">🎁 1 Full Food + Dessert Date On Parsuu!</div><canvas id="scratchCanvas" width="280" height="120" style="position:relative;z-index:2;cursor:pointer;"></canvas></div><button class="btn" onclick="document.getElementById(\'interactiveModal\').classList.remove(\'active\')">Close</button>';
+        const c = document.getElementById('scratchCanvas'), ctx = c.getContext('2d');
+        ctx.fillStyle = '#d9a86c'; ctx.fillRect(0, 0, 280, 120);
+        ctx.fillStyle = '#16101c'; ctx.font = 'bold 15px sans-serif'; ctx.fillText('SCRATCH HERE ✨', 72, 65);
+        let drawing = false;
+        const scratch = e => {
+          if (!drawing) return;
+          const r = c.getBoundingClientRect();
+          const x = (e.touches ? e.touches[0].clientX : e.clientX) - r.left;
+          const y = (e.touches ? e.touches[0].clientY : e.clientY) - r.top;
+          ctx.globalCompositeOperation = 'destination-out';
+          ctx.beginPath(); ctx.arc(x, y, 18, 0, Math.PI * 2); ctx.fill();
+        };
+        c.onmousedown = c.ontouchstart = () => drawing = true;
+        window.onmouseup = window.ontouchend = () => drawing = false;
+        c.onmousemove = c.ontouchmove = scratch;
+      } else if (type === 'wheel') {
+        const modes = [
+          "🎃 KADDU MODE: You are officially owed 1 forehead pat and extra chocolates from Parsuu.",
+          "🐷 SUAR MODE: Nap time is mandatory, and Parsuu has to bring your favorite snacks.",
+          "🐒 BANDAR MODE: Maximum chaos unlocked—time for a spontaneous hangout!"
+        ];
+        const pick = modes[Math.floor(Math.random() * modes.length)];
+        box.innerHTML = '<h3>Today\'s Verdict</h3><p style="font-size:1.15rem;color:var(--gold);margin:18px 0 24px;">' + pick + '</p><button class="btn" style="margin-right:8px;" onclick="openExperience(\'wheel\')">Spin Again 🎰</button><button class="btn btn-ghost" onclick="document.getElementById(\'interactiveModal\').classList.remove(\'active\')">Close</button>';
+      }
+    }
+
+    const quizData = [
+      { q: "Which nickname describes Ishita most accurately?", o: ["Kaddu", "Suar", "Bandar", "All three equally"], c: 3 },
+      { q: "Who usually takes longer to get ready?", o: ["Definitely Ishita", "Definitely Parsuu", "Both always late"], c: 0 },
+      { q: "What is Parsuu's favorite thing about Ishita?", o: ["Her smile & laugh", "Her Bandar energy", "Everything above"], c: 2 },
+      { q: "Who starts the most random conversations at night?", o: ["Ishita", "Parsuu", "Both of us"], c: 2 },
+      { q: "What happens when Ishita gets hungry?", o: ["Turns into full Kaddu", "Gets super quiet", "Stays completely calm"], c: 0 },
+      { q: "Who is funnier in this duo?", o: ["Parsuu obviously", "Ishita (in her dreams)", "We share one braincell"], c: 2 },
+      { q: "What is Ishita's signature mood when sleepy?", o: ["Full Suar mode", "Wide awake", "Ready to run a marathon"], c: 0 },
+      { q: "Who apologizes first after a silly argument?", o: ["Parsuu", "Ishita", "We forget why we argued"], c: 0 },
+      { q: "Best kind of hangout for Ishita & Parsuu?", o: ["Good food + endless talking", "Sitting in silence", "Doing homework"], c: 0 },
+      { q: "How many years young is Ishita turning today?", o: ["Sweet 16", "17", "18!"], c: 2 },
+      { q: "Who takes better photos of the other?", o: ["Parsuu", "Ishita", "Both are elite"], c: 0 },
+      { q: "What does Ishita do when she's excited?", o: ["Full Bandar mode", "Poker face", "Falls asleep"], c: 0 },
+      { q: "Who is more dramatic over tiny things?", o: ["Ishita (Certified Kaddu)", "Parsuu", "Neither"], c: 0 },
+      { q: "What's the best part of Parsuu's day?", o: ["Talking to Ishita", "Sleeping", "Traffic"], c: 0 },
+      { q: "If Ishita gets a free treat today, she's picking:", o: ["Her favorite food/dessert", "Salad", "Water"], c: 0 },
+      { q: "Who is luckier to have the other?", o: ["Parsuu", "Ishita", "Both equally lucky"], c: 2 },
+      { q: "What should Ishita do right after finishing this quiz?", o: ["Text/call Parsuu immediately", "Close the tab", "Go to sleep"], c: 0 },
+      { q: "Final Q: Who loves Ishita the most?", o: ["Parsuu ❤️", "Parsuu (again)", "Definitely Parsuu"], c: 0 }
+    ];
+
+    let cur = 0, score = 0, userAnswers = [];
+    function loadQuiz() {
+      const item = quizData[cur];
+      document.getElementById('qMeta').textContent = 'Question ' + (cur + 1) + ' of ' + quizData.length;
+      document.getElementById('qText').textContent = item.q;
+      const box = document.getElementById('qOptions'); box.innerHTML = '';
+      item.o.forEach((opt, idx) => {
+        const b = document.createElement('button'); b.className = 'q-opt'; b.textContent = opt;
+        b.onclick = () => {
+          const isCorrect = idx === item.c;
+          if (isCorrect) score++;
+          userAnswers.push({ q: item.q, picked: opt, correct: item.o[item.c], isCorrect });
+          cur++;
+          if (cur < quizData.length) loadQuiz(); else showQuizReview();
+        };
+        box.appendChild(b);
+      });
+    }
+
+    function showQuizReview() {
+      document.getElementById('qMeta').style.display = 'none';
+      document.getElementById('qText').style.display = 'none';
+      document.getElementById('qOptions').style.display = 'none';
+      const res = document.getElementById('quizResult'); res.style.display = 'block';
+      const rev = userAnswers.map((a, i) =>
+        '<div style="margin-top:10px;padding:12px;background:rgba(255,255,255,0.05);border-radius:10px;border-left:4px solid ' + (a.isCorrect ? '#4caf50' : '#ff6b8b') + ';font-size:0.92rem;"><strong>Q' + (i + 1) + ': ' + a.q + '</strong><br>' + (a.isCorrect ? '<span style="color:#81c784;">✅ Right: ' + a.picked + '</span>' : '<span style="color:#ff8a80;">❌ You picked: ' + a.picked + '</span><br><span style="color:#81c784;">✔ Correct: ' + a.correct + '</span>') + '</div>'
+      ).join('');
+      res.innerHTML = '<h3 style="font-family:\'Cormorant Garamond\',serif;font-size:1.8rem;color:var(--gold);">You scored ' + score + '/' + quizData.length + '!</h3><p style="color:var(--muted);margin-bottom:14px;">Happy 18th Birthday, Ishita! — Parsuu ❤️</p><div style="max-height:340px;overflow-y:auto;padding-right:6px;">' + rev + '</div>';
+      launchConfetti();
+    }
+    loadQuiz();
+
+    const obs = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); }), { threshold: 0.1 });
+    document.querySelectorAll('.reveal').forEach(el => obs.observe(el));
+  </script>
+</body>
+</html>
